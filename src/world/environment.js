@@ -1,6 +1,7 @@
 import * as THREE from 'three';
 import { CONFIG, PALETTE } from '../config.js';
 import { makeGrassTexture, makeConcreteTexture, makeCrowdTexture, makeAdTexture, makeSkyTexture } from './textures.js';
+import { buildHills, buildClouds } from './backdrop.js';
 import { makeRng } from '../utils/math.js';
 
 const SUN_OFFSET = new THREE.Vector3(-70, 110, 55);
@@ -14,17 +15,17 @@ export class Environment {
     this.time = 0;
     this.exclusions = [];
 
-    scene.fog = new THREE.Fog(PALETTE.fog, 180, 1050);
+    scene.fog = new THREE.Fog(PALETTE.fog, 320, 1600);
     this._buildSky();
     this._buildLights();
     this._buildEnvMap();
     this._buildGround();
-    this._buildHills();
+    buildHills(this.scene);
     this._buildGrandstands();
     this._buildPit();
     this._buildTrees();
     this._buildAdBoards();
-    this._buildClouds();
+    this.clouds = buildClouds(this.scene);
     this.sunTarget = new THREE.Vector3();
   }
 
@@ -82,28 +83,6 @@ export class Environment {
     ground.receiveShadow = true;
     this.scene.add(ground);
     this.ground = ground;
-  }
-
-  _buildHills() {
-    const rng = makeRng(9182);
-    const geo = new THREE.ConeGeometry(1, 1, 7, 1);
-    const mat = new THREE.MeshStandardMaterial({ color: 0x5f7f5e, roughness: 1, flatShading: true });
-    const hills = new THREE.InstancedMesh(geo, mat, 22);
-    const dummy = new THREE.Object3D();
-    for (let i = 0; i < 22; i++) {
-      const a = (i / 22) * Math.PI * 2 + rng() * 0.2;
-      const r = 620 + rng() * 260;
-      const h = 70 + rng() * 150;
-      const w = 120 + rng() * 160;
-      dummy.position.set(Math.cos(a) * r, h * 0.34, Math.sin(a) * r);
-      dummy.scale.set(w, h, w * (0.7 + rng() * 0.6));
-      dummy.rotation.y = rng() * Math.PI;
-      dummy.updateMatrix();
-      hills.setMatrixAt(i, dummy.matrix);
-    }
-    hills.instanceMatrix.needsUpdate = true;
-    hills.frustumCulled = false;
-    this.scene.add(hills);
   }
 
   _buildTrees() {
@@ -309,23 +288,6 @@ export class Environment {
         this.scene.add(post);
       }
     });
-  }
-
-  _buildClouds() {
-    const rng = makeRng(555);
-    const geo = new THREE.SphereGeometry(1, 10, 7);
-    const mat = new THREE.MeshBasicMaterial({ color: 0xffffff, transparent: true, opacity: 0.82 });
-    const group = new THREE.Group();
-    for (let i = 0; i < 16; i++) {
-      const cloud = new THREE.Mesh(geo, mat);
-      const a = rng() * Math.PI * 2;
-      const r = 300 + rng() * 700;
-      cloud.position.set(Math.cos(a) * r, 110 + rng() * 90, Math.sin(a) * r);
-      cloud.scale.set(38 + rng() * 46, 9 + rng() * 7, 26 + rng() * 30);
-      group.add(cloud);
-    }
-    this.scene.add(group);
-    this.clouds = group;
   }
 
   setShadows(enabled) {

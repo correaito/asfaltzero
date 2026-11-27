@@ -55,29 +55,72 @@ export function makeSkyTexture() {
     ctx.fillStyle = glow;
     ctx.fillRect(0, 0, w, h);
 
-    // nuvens estilizadas
+    // nuvens em aglomerados: base larga e topos arredondados
     const rng = makeRng(8123);
-    ctx.globalAlpha = 0.75;
-    for (let i = 0; i < 26; i++) {
-      const cx = rng() * w;
-      const cy = h * (0.1 + rng() * 0.3);
-      const rx = 30 + rng() * 90;
-      const ry = 6 + rng() * 16;
-      const cg = ctx.createRadialGradient(cx, cy, 0, cx, cy, rx);
-      cg.addColorStop(0, 'rgba(255,255,255,0.85)');
-      cg.addColorStop(0.6, 'rgba(255,255,255,0.35)');
-      cg.addColorStop(1, 'rgba(255,255,255,0)');
-      ctx.save();
-      ctx.translate(cx, cy);
-      ctx.scale(1, ry / rx);
-      ctx.translate(-cx, -cy);
-      ctx.fillStyle = cg;
-      ctx.beginPath();
-      ctx.arc(cx, cy, rx, 0, Math.PI * 2);
-      ctx.fill();
-      ctx.restore();
+    for (let i = 0; i < 9; i++) {
+      const cx = w * (0.08 + rng() * 0.84);
+      const cy = h * (0.08 + rng() * 0.26);
+      const wide = 40 + rng() * 58;
+      const puffs = 6 + ((rng() * 4) | 0);
+      for (let j = 0; j < puffs; j++) {
+        const px = cx + (rng() - 0.5) * wide * 2.4;
+        const py = cy + (rng() - 0.5) * wide * 0.42;
+        const r = wide * (0.3 + rng() * 0.34);
+        const cg = ctx.createRadialGradient(px, py - r * 0.2, 0, px, py, r);
+        cg.addColorStop(0, 'rgba(255,255,255,0.3)');
+        cg.addColorStop(0.55, 'rgba(255,255,255,0.13)');
+        cg.addColorStop(1, 'rgba(255,255,255,0)');
+        ctx.fillStyle = cg;
+        ctx.beginPath();
+        ctx.ellipse(px, py, r * 1.25, r * 0.8, 0, 0, Math.PI * 2);
+        ctx.fill();
+      }
     }
-    ctx.globalAlpha = 1;
+  });
+}
+
+/** Nuvem suave para sprites, com bolhas sobrepostas e base sombreada. */
+export function makeCloudTexture(seed = 1) {
+  return canvasTexture(512, 256, (ctx, w, h) => {
+    const rng = makeRng(seed * 733 + 11);
+    ctx.clearRect(0, 0, w, h);
+
+    for (let i = 0; i < 22; i++) {
+      const cx = w * 0.5 + (rng() - 0.5) * w * 0.72;
+      const cy = h * 0.56 + (rng() - 0.5) * h * 0.34;
+      const rx = 44 + rng() * 92;
+      const ry = rx * (0.5 + rng() * 0.3);
+      const g = ctx.createRadialGradient(cx, cy, 0, cx, cy, rx);
+      g.addColorStop(0, 'rgba(255,255,255,0.42)');
+      g.addColorStop(0.55, 'rgba(246,251,255,0.2)');
+      g.addColorStop(1, 'rgba(255,255,255,0)');
+      ctx.fillStyle = g;
+      ctx.beginPath();
+      ctx.ellipse(cx, cy, rx, ry, 0, 0, Math.PI * 2);
+      ctx.fill();
+    }
+
+    for (let i = 0; i < 10; i++) {
+      const cx = w * 0.5 + (rng() - 0.5) * w * 0.5;
+      const cy = h * (0.34 + rng() * 0.16);
+      const r = 34 + rng() * 56;
+      const g = ctx.createRadialGradient(cx, cy, 0, cx, cy, r);
+      g.addColorStop(0, 'rgba(255,255,255,0.5)');
+      g.addColorStop(1, 'rgba(255,255,255,0)');
+      ctx.fillStyle = g;
+      ctx.beginPath();
+      ctx.arc(cx, cy, r, 0, Math.PI * 2);
+      ctx.fill();
+    }
+
+    // sombra azulada na base, aplicada apenas onde há nuvem
+    ctx.globalCompositeOperation = 'source-atop';
+    const shade = ctx.createLinearGradient(0, h * 0.45, 0, h);
+    shade.addColorStop(0, 'rgba(150,170,195,0)');
+    shade.addColorStop(1, 'rgba(120,142,170,0.3)');
+    ctx.fillStyle = shade;
+    ctx.fillRect(0, 0, w, h);
+    ctx.globalCompositeOperation = 'source-over';
   });
 }
 
