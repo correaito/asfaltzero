@@ -1,0 +1,19 @@
+{
+  "name": "asfalto-zero",
+  "version": "1.0.0",
+  "private": true,
+  "description": "Asfalto Zero - jogo de corrida arcade com Three.js, WebGL e áudio sintetizado",
+  "type": "module",
+  "scripts": {
+    "build": "esbuild src/main.js --bundle --format=iife --target=es2020 --minify --outfile=dist/game.js",
+    "dev": "esbuild src/main.js --bundle --format=iife --target=es2020 --sourcemap --outfile=dist/game.js --watch",
+    "serve": "node tools/serve.mjs",
+    "start": "npm run build && node tools/serve.mjs"
+  },
+  "dependencies": {
+    "three": "0.169.0"
+  },
+  "devDependencies": {
+    "esbuild": "0.24.0"
+  }
+}

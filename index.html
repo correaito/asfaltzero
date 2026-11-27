@@ -1,0 +1,186 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no" />
+  <meta name="theme-color" content="#07090f" />
+  <title>Asfalto Zero — Circuito Turbo</title>
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='7' fill='%230b0f17'/%3E%3Cpath d='M6 21h20l-3-7H9z' fill='%23ff6b2c'/%3E%3Ccircle cx='11' cy='23' r='3' fill='%23151b25' stroke='%2356e1ff'/%3E%3Ccircle cx='21' cy='23' r='3' fill='%23151b25' stroke='%2356e1ff'/%3E%3C/svg%3E" />
+  <link rel="stylesheet" href="styles/main.css" />
+</head>
+<body>
+  <div id="app">
+    <canvas id="scene" aria-label="Visão 3D da pista"></canvas>
+
+    <div id="vignette" aria-hidden="true"></div>
+    <div id="damage" aria-hidden="true"></div>
+    <div id="speedlines" aria-hidden="true"></div>
+
+    <!-- ======================= HUD ======================= -->
+    <div id="hud" class="hud is-hidden" aria-live="polite">
+      <div class="hud-top">
+        <div class="panel hud-race">
+          <div class="hud-lap">
+            <span class="label">Volta</span>
+            <span id="lapNow" class="big">1</span>
+            <span class="slash">/</span>
+            <span id="lapTotal" class="dim">3</span>
+          </div>
+          <div class="hud-times">
+            <div class="row"><span class="label">Tempo</span><span id="raceTime" class="value">0:00.000</span></div>
+            <div class="row"><span class="label">Melhor</span><span id="bestLap" class="value accent">--:--.---</span></div>
+          </div>
+          <div class="hud-pos"><span id="posNow" class="big">1</span><span class="pos-suffix">º</span><span class="best" id="posTotal">/ 6</span></div>
+        </div>
+        <div id="standings" class="panel standings"></div>
+      </div>
+
+      <div id="message" class="message"></div>
+      <div id="countdown" class="countdown"></div>
+      <button id="btnHudPause" class="hud-pause" aria-label="Pausar corrida" title="Pausa (Esc)">❚❚</button>
+
+      <div class="hud-bottom">
+        <div class="panel hud-gauge">
+          <svg id="gauge" viewBox="0 0 220 200" aria-hidden="true">
+            <path id="gaugeArcBg" class="gauge-arc-bg" />
+            <path id="gaugeArcFill" class="gauge-arc-fill" />
+            <g id="gaugeTicks"></g>
+            <g id="needleGroup">
+              <line x1="110" y1="96" x2="110" y2="34" class="needle" />
+              <line x1="110" y1="96" x2="110" y2="44" class="needle-glow" />
+            </g>
+            <circle cx="110" cy="96" r="6" class="needle-cap" />
+            <text id="speedValue" x="110" y="156" class="speed-value">0</text>
+            <text x="110" y="172" class="speed-unit">KM/H</text>
+          </svg>
+          <div class="gauge-readouts">
+            <div class="gear-readout">
+              <span id="gearValue">N</span>
+              <small>MARCHA</small>
+            </div>
+            <div class="nitro">
+              <div class="nitro-head"><span>NITRO</span><span id="nitroPct">100%</span></div>
+              <div class="nitro-track"><div id="nitroFill" class="nitro-fill"></div></div>
+            </div>
+          </div>
+        </div>
+
+        <div class="panel hud-map">
+          <canvas id="minimap" width="220" height="220"></canvas>
+          <span class="map-label">CIRCUITO TURBO</span>
+        </div>
+      </div>
+
+      <div class="hud-help"><kbd>W</kbd><kbd>A</kbd><kbd>S</kbd><kbd>D</kbd> dirigir
+        <kbd>SHIFT</kbd> nitro <kbd>ESPAÇO</kbd> freio de mão <kbd>R</kbd> recuperar <kbd>ESC</kbd> pausa</div>
+    </div>
+
+    <!-- ======================= TELAS ======================= -->
+    <div id="overlay" class="overlay">
+
+      <section id="screenLoading" class="screen screen-loading is-active">
+        <div class="logo-small">ASFALTO<span>ZERO</span></div>
+        <div class="loader"><div class="loader-bar"></div></div>
+        <p class="loading-text">Sintonizando o motor…</p>
+      </section>
+
+      <section id="screenMenu" class="screen screen-menu">
+        <header class="menu-head">
+          <div class="eyebrow">CIRCUITO TURBO · 6 PILOTOS · 3 VOLTAS</div>
+          <h1 class="logo">ASFALTO<span>ZERO</span></h1>
+          <p class="tagline">Velocidade crua, som de motor e zero desculpas.</p>
+          <div class="badges">
+            <span>3 VOLTAS</span><span>6 CARROS</span><span>TRILHA MIDI</span>
+            <span id="demoBadge" class="badge-demo"><i></i><b id="demoBadgeText">DEMO AO VIVO</b></span>
+          </div>
+        </header>
+
+        <div class="menu-body">
+          <div class="menu-showcase" aria-hidden="true"></div>
+          <aside class="menu-side">
+            <div class="side-title"><span>01</span> ESCOLHA SEU CARRO</div>
+            <div class="car-select" id="carSelect"></div>
+            <div class="menu-actions">
+              <button id="btnStart" class="btn btn-primary"><span>INICIAR CORRIDA</span><em>ENTER</em></button>
+              <div class="menu-toggles">
+                <button id="btnMusic" class="btn btn-ghost is-on" data-toggle="music" aria-pressed="true">♪ TRILHA</button>
+                <button id="btnSfx" class="btn btn-ghost is-on" data-toggle="sfx" aria-pressed="true">◍ EFEITOS</button>
+                <button id="btnQuality" class="btn btn-ghost is-on" data-toggle="quality" aria-pressed="true">✦ GRÁFICOS</button>
+              </div>
+            </div>
+          </aside>
+        </div>
+
+        <footer class="menu-foot">
+          <span>WASD / setas para dirigir · Shift nitro · Espaço freio de mão · C câmera</span>
+          <span class="midi-note">Trilha sintetizada estilo MIDI · <button id="btnDownloadMidi" class="link">baixar .mid</button></span>
+        </footer>
+      </section>
+
+      <section id="screenPause" class="screen screen-pause">
+        <div class="card">
+          <h2 class="card-title">PAUSA</h2>
+          <div class="pause-grid">
+            <button id="btnResume" class="btn btn-primary"><span>CONTINUAR</span><em>ESC</em></button>
+            <button id="btnRestart" class="btn btn-secondary">REINICIAR CORRIDA</button>
+            <button id="btnPauseMidi" class="btn btn-ghost">BAIXAR TRILHA .MID</button>
+            <button id="btnQuit" class="btn btn-ghost">SAIR PARA O MENU</button>
+          </div>
+          <div class="settings">
+            <label class="switch"><input type="checkbox" id="optMusic" checked /><span></span>Música</label>
+            <label class="switch"><input type="checkbox" id="optSfx" checked /><span></span>Efeitos</label>
+            <label class="switch"><input type="checkbox" id="optShadows" checked /><span></span>Sombras</label>
+          </div>
+        </div>
+      </section>
+
+      <section id="screenResults" class="screen screen-results">
+        <div class="card card-wide">
+          <div class="results-head">
+            <div>
+              <div class="eyebrow">RESULTADO FINAL</div>
+              <h2 class="card-title" id="resultTitle">CORRIDA ENCERRADA</h2>
+              <p class="result-sub" id="resultSub"></p>
+            </div>
+            <div class="result-pos"><span id="resultPos">1</span><sup>º</sup></div>
+          </div>
+          <table class="results-table">
+            <thead><tr><th>#</th><th>Piloto</th><th>Voltas</th><th>Melhor volta</th><th>Tempo total</th></tr></thead>
+            <tbody id="resultsBody"></tbody>
+          </table>
+          <div class="results-actions">
+            <button id="btnRaceAgain" class="btn btn-primary"><span>CORRER DE NOVO</span><em>R</em></button>
+            <button id="btnResultsMenu" class="btn btn-ghost">MENU PRINCIPAL</button>
+          </div>
+        </div>
+      </section>
+
+    </div>
+
+    <!-- ======================= CONTROLES TOQUE ======================= -->
+    <div id="touch" class="touch is-hidden" aria-hidden="true">
+      <div class="touch-left">
+        <button class="tbtn" data-touch="left">◀</button>
+        <button class="tbtn" data-touch="right">▶</button>
+      </div>
+      <div class="touch-right">
+        <button class="tbtn tbtn-nitro" data-touch="nitro">N₂O</button>
+        <button class="tbtn" data-touch="brake">▼</button>
+        <button class="tbtn tbtn-gas" data-touch="gas">▲</button>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    window.addEventListener('error', function (e) {
+      var loading = document.getElementById('screenLoading');
+      if (loading && loading.classList.contains('is-active')) {
+        loading.innerHTML = '<div class="logo-small">ASFALTO<span>ZERO</span></div>' +
+          '<p class="loading-text" style="color:#ff8f6b">Falha ao carregar o jogo: ' +
+          (e.message || 'erro desconhecido') + '</p>';
+      }
+    });
+  </script>
+  <script src="dist/game.js"></script>
+</body>
+</html>
