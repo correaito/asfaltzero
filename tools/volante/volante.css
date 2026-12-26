@@ -1,0 +1,23 @@
+.wheel { color: var(--cyan); background: #081624e6; border-color: #56e1ff80; }
+.wheel::before {
+  content: ''; width: 9px; height: 15px; border: 2px solid; border-radius: 3px;
+  background: linear-gradient(currentColor, currentColor) center bottom 2px / 4px 1px no-repeat;
+}
+.menu-head .wheel, .screen-results .wheel { margin-top: 14px; }
+.pairing { margin: auto; color: var(--ink); text-align: center; touch-action: pan-y; }
+.pairing::backdrop { background: #050a14bf; }
+.pairing p { color: #c9d7e8; font-size: 15px; line-height: 1.55; }
+.pairing img { max-width: 100%; height: auto; padding: 10px; background: white; margin-top: 16px; }
+.pairing .btn { width: 100%; margin-top: 14px; }
+.pairing [hidden] { display: none; }
+.wheel-status {
+  position: absolute; top: 20px; left: calc(50% + 34px); padding: 8px 12px;
+  font-size: 10px; font-weight: 800; letter-spacing: 0.08em; color: var(--cyan);
+  background: #081624de; border: 1px solid #56e1ff80; border-radius: 8px;
+}
+@media (max-width: 900px) {
+  .wheel-status { left: auto; right: 10px; }
+}
+@media (max-width: 640px) {
+  .wheel-status { display: none; }
+}
