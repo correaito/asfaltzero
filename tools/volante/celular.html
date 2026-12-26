@@ -1,0 +1,60 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <title>Asfalto Zero | Volante</title>
+  <link rel="stylesheet" href="/celular.css">
+</head>
+<body>
+  <header>
+    <b>ASFALTO<span>ZERO</span></b>
+    <strong>P1 · CELULAR</strong>
+    <button id="leave" hidden>Desconectar</button>
+  </header>
+  <main id="panel">
+    <h1 id="title" role="status">Volante no celular</h1>
+    <p id="help">Use o Wi-Fi de confiança do computador. O Controller+ envia seus comandos direto para o jogo, sem criptografia. Não há serviço externo.</p>
+    <div class="actions">
+      <button id="connect">Conectar</button>
+      <button id="cancel">Cancelar</button>
+      <button data-action="car" hidden>Trocar carro</button>
+      <button data-action="start" hidden>Iniciar corrida</button>
+      <button data-action="resume" hidden>Continuar</button>
+      <button data-action="again" hidden>Correr de novo</button>
+      <button data-action="menu" hidden>Menu principal</button>
+    </div>
+  </main>
+  <main id="race" hidden>
+    <div class="tools">
+      <button id="tilt" aria-pressed="false">Inclinação</button>
+      <button data-action="camera">Câmera</button>
+      <button data-action="reset">Voltar à pista</button>
+      <button data-action="pause">Pausar</button>
+    </div>
+    <div id="steer" aria-label="Arraste para virar">
+      <svg viewBox="0 0 200 200" aria-hidden="true">
+        <circle cx="100" cy="100" r="88" fill="#0a101b" stroke="#48566e" stroke-width="19"/>
+        <path d="M12 93 Q100 113 188 93 M100 102 V188" fill="none" stroke="#48566e" stroke-width="18"/>
+        <circle cx="100" cy="100" r="32" fill="#172338" stroke="#8899ad" stroke-width="2"/>
+        <path d="M84 112 L98 86 H107 L116 112 H106 L101 98 L94 112 Z M95 3 H105 V22 H95Z" fill="#ff793f"/>
+      </svg>
+      <span id="hint">Arraste para virar</span>
+    </div>
+    <div class="dash">
+      <span id="lap"></span>
+      <b id="speed"></b>
+      <small>km/h</small>
+      <strong id="gear"></strong>
+      <label>Nitro <progress id="nitro" max="100"></progress></label>
+    </div>
+    <div id="pedals">
+      <button data-key="1">Freio de mão</button>
+      <button data-key="5">Nitro</button>
+      <button data-key="6">Freio / ré</button>
+      <button data-key="7">Acelerar</button>
+    </div>
+  </main>
+  <script type="module" src="/celular.js"></script>
+</body>
+</html>

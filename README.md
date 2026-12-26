@@ -83,6 +83,35 @@ npm run dev    # esbuild em modo watch
 
 > O bundle compilado (`dist/game.js`) já está versionado, portanto também é possível abrir o `index.html` diretamente no navegador, inclusive via `file://`.
 
+### Volante no celular (opcional)
+
+Para pilotar o carro do P1 pelo navegador do celular, use o modo local abaixo. A corrida continua com cinco adversários de IA e três voltas. O duplo clique em `index.html` e o `npm start` continuam independentes do volante.
+
+**Preparação com Node.js 22+** (na raiz do jogo, com a pasta vizinha `../sdk` livre)
+
+```bash
+git clone --branch v0.40.5 --depth 1 https://github.com/controller-plus/sdk.git ../sdk
+git -C ../sdk checkout --detach 35e3a4132e9a8eced61333e1b179463ba9e55c09
+npm --prefix ../sdk ci --omit=dev --ignore-scripts --no-audit --no-fund
+```
+
+**Para jogar**, troque o IP do exemplo pelo IPv4 do computador no Wi-Fi de confiança. A versão compilada em `dist/game.js` já vem pronta. Se alterou o código do jogo, rode `npm run build` antes.
+
+```bash
+node tools/volante/serve.mjs 192.168.1.20
+```
+
+1. No computador, abra `http://127.0.0.1:5173/`, clique em **Volante no celular** e leia o aviso. **Gerar QR** abre a porta 5174 no IP escolhido. Não exponha essa porta à internet. Quem tiver o convite poderá pilotar.
+2. Na mesma rede, aponte a câmera do celular para o QR do computador. Abra o link no navegador e toque em **Conectar**. A conexão direta não tem código curto, conta nem aplicativo obrigatório.
+3. Confira **P1 · Celular** nas duas telas. Escolha o carro e toque em **Iniciar corrida**. Segure o celular na horizontal. Arraste o volante para os lados e solte para centralizar. Segure **Acelerar** e deslize até **Nitro** para usar os dois juntos. **Freio / ré** engata a ré depois de parar. Use **Freio de mão** para derrapar.
+4. Para virar por inclinação, segure o aparelho reto e toque em **Inclinação**. Autorize o sensor se solicitado. Em geral, o navegador bloqueia o sensor no HTTP do Wi-Fi. Nesse caso, use o toque. Arrastar o volante também desliga a inclinação.
+5. **Câmera** alterna a visão e **Voltar à pista** reposiciona o carro. Use **Pausar** e **Continuar** durante a corrida ou **Correr de novo** no resultado. Teclado, gamepad e toque no computador continuam disponíveis.
+6. Se cair, solte os comandos e mantenha a mesma aba aberta. O jogo pausa e reserva a vaga por até cinco minutos. Para trocar o aparelho ou renovar o QR, use o botão do celular no menu, na pausa ou no resultado e escolha **Desconectar**. Se não conectar, confira o IP e se os aparelhos podem se comunicar na rede. Feche a aba do jogo e use `Ctrl+C` no terminal para parar o servidor.
+
+**Rede e licença.** O lançador serve o jogo somente em loopback, com o adaptador inserido em memória. Ao gerar o QR, usa `ws` da instalação do SDK na conexão com o jogo e `ControllerHost` de `adapters/node-host.mjs` para um único celular. O celular carrega a tela do jogo em `/join` e os módulos locais `src/client.mjs`, `src/controls.mjs` e suas importações. Usa `Session` sem WebRTC ou redirecionamento para relay. HTTP e WebSocket sem criptografia transportam o pareamento, comandos e painel do P1. A inclinação vira direção no próprio celular. A aba guarda o convite e o bilhete de retorno em `sessionStorage`. Não há serviço público ou telemetria durante o jogo. A [licença do SDK](https://github.com/controller-plus/sdk/blob/35e3a4132e9a8eced61333e1b179463ba9e55c09/LICENSE.md) fica em `../sdk/LICENSE.md`, também disponível em `/LICENSE.md` no servidor do celular. Mantenha a licença e os avisos com qualquer cópia do SDK.
+
+**Teste local.** Inicie `node tools/volante/serve.mjs 127.0.0.1` e, em outro terminal na raiz do jogo, execute `node --test tools/volante/verificar.mjs`. Requer Chrome ou Chromium com sandbox e WebGL 2. Se necessário, indique o executável em `CHROME_PATH`. As duas telas ficam no próprio computador.
+
 ## 🎮 Controles
 
 | Ação | Teclas |
